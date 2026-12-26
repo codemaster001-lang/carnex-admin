@@ -339,7 +339,7 @@ function renderLogin(message) {
     btn.disabled = true;
     const { data, error } = await state.sb.auth.signInWithPassword({ email: (email.value.trim().toLowerCase() === 'codemaster' ? 'gayebaba122@gmail.com' : email.value.trim()), password: pass.value });
     btn.disabled = false;
-    if (error) { msg.textContent = 'Nom ou mot de passe incorrect.'; return; }
+    if (error) { msg.textContent = error.message; return; }
     state.session = data.session;
     enterApp();
   };
@@ -1168,6 +1168,7 @@ boot();
 </script>
 </body>
 </html>
+
 
 
 
