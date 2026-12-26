@@ -1,0 +1,1175 @@
+﻿<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>CARNEX Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a1a3a;
+    --ink-soft: #16294f;
+    --blue: #1d6ff2;
+    --blue-pale: #e8f0ff;
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --line: #e1e6f0;
+    --muted: #5b6779;
+    --green: #17855c;
+    --green-pale: #e2f5ec;
+    --amber: #a96a00;
+    --amber-pale: #fff1d6;
+    --red: #b8342a;
+    --red-pale: #fde8e6;
+    --slate: #5b6779;
+    --slate-pale: #e9edf4;
+    --font: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+  button, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ---------- Écrans de connexion ---------- */
+  .gate { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--ink); }
+  .gate-box { width: 100%; max-width: 420px; background: var(--card); border-radius: 20px; padding: 32px; }
+  .gate-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+  .gate-brand strong { font-size: 22px; font-weight: 800; letter-spacing: 0.01em; }
+  .gate h1 { font-size: 22px; margin: 0 0 8px; }
+  .gate p { margin: 0 0 20px; color: var(--muted); }
+  .field { display: block; margin-bottom: 16px; }
+  .field > span { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; }
+  .field input, .field select {
+    width: 100%; min-height: 48px; padding: 10px 14px; border: 1.5px solid var(--line);
+    border-radius: 12px; background: #fff;
+  }
+  .field input:focus { border-color: var(--blue); }
+  .btn {
+    min-height: 48px; padding: 10px 20px; border: 0; border-radius: 12px; cursor: pointer;
+    font-weight: 700; background: var(--blue); color: #fff;
+  }
+  .btn:hover { filter: brightness(1.08); }
+  .btn[disabled] { opacity: 0.55; cursor: progress; }
+  .btn.block { width: 100%; }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
+  .btn.danger { background: var(--red); }
+  .btn.small { min-height: 40px; padding: 6px 14px; }
+  .msg { min-height: 24px; margin: 0 0 12px; font-size: 14px; color: var(--red); }
+  .msg.ok { color: var(--green); }
+  .tiny { font-size: 13px; color: var(--muted); }
+
+  /* ---------- Coque ---------- */
+  .shell { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
+  .side { background: var(--ink); color: #fff; padding: 24px 16px; display: flex; flex-direction: column; gap: 8px; position: sticky; top: 0; height: 100vh; }
+  .side-brand { display: flex; align-items: center; gap: 12px; padding: 0 8px 20px; }
+  .side-brand strong { font-size: 19px; font-weight: 800; }
+  .side-brand small { display: block; font-weight: 400; color: #9fb2d6; font-size: 12px; }
+  .nav { display: flex; flex-direction: column; gap: 4px; }
+  .nav button {
+    text-align: left; background: transparent; border: 0; color: #c9d6ee; padding: 12px 14px;
+    border-radius: 10px; cursor: pointer; min-height: 44px; font-weight: 600;
+  }
+  .nav button:hover { background: var(--ink-soft); color: #fff; }
+  .nav button[aria-current="page"] { background: var(--blue); color: #fff; }
+  .side-foot { margin-top: auto; padding: 8px; font-size: 13px; color: #9fb2d6; display: grid; gap: 8px; }
+  .side-foot button { background: transparent; border: 0; color: #c9d6ee; text-align: left; padding: 6px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .main { padding: 32px 40px 64px; max-width: 1180px; width: 100%; }
+  .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+  .head h1 { margin: 0; font-size: 28px; font-weight: 800; }
+  .head .tiny { margin-top: 2px; }
+
+  /* ---------- Tableau de bord ---------- */
+  .hero { background: var(--ink); color: #fff; border-radius: 24px; padding: 32px; display: grid; grid-template-columns: 1fr 1.2fr; gap: 32px; align-items: center; }
+  .hero .label { color: #9fb2d6; font-size: 15px; margin: 0 0 4px; }
+  .hero .big { font-size: clamp(36px, 6vw, 56px); font-weight: 800; line-height: 1.05; margin: 0; }
+  .hero .sub { margin: 12px 0 0; color: #c9d6ee; }
+  .bar { display: flex; height: 18px; border-radius: 9px; overflow: hidden; background: var(--ink-soft); }
+  .seg.trial { background: #e0a21a; }
+  .seg.active { background: #35c28c; }
+  .seg.expired { background: #ef6a5e; }
+  .seg.suspended { background: #8da0bf; }
+  .legend { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 20px; margin: 18px 0 0; padding: 0; list-style: none; }
+  .legend li { display: flex; align-items: center; gap: 10px; color: #e8eefb; }
+  .legend .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+  .legend b { margin-left: auto; font-weight: 800; }
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 28px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .fact { padding: 20px 4px; }
+  .fact + .fact { border-left: 1px solid var(--line); padding-left: 28px; }
+  .fact .n { font-size: 32px; font-weight: 800; line-height: 1.1; }
+  .fact .l { color: var(--muted); font-size: 14px; }
+  .twocol { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  .twocol h2, .section-title { font-size: 18px; margin: 0 0 12px; font-weight: 800; }
+  .list { list-style: none; margin: 0; padding: 0; }
+  .list li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .list .who { font-weight: 600; }
+  .list .meta { color: var(--muted); font-size: 14px; text-align: right; }
+  .empty { color: var(--muted); padding: 16px 0; }
+
+  /* ---------- Tables ---------- */
+  .tools { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+  .tools .search { flex: 1 1 260px; max-width: 360px; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { min-height: 40px; padding: 6px 16px; border-radius: 20px; border: 1.5px solid var(--line); background: #fff; cursor: pointer; font-weight: 600; }
+  .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .table-wrap { overflow-x: auto; background: var(--card); border-radius: 16px; border: 1px solid var(--line); }
+  table { width: 100%; border-collapse: collapse; min-width: 680px; }
+  th { text-align: left; font-weight: 600; color: var(--muted); font-size: 14px; padding: 14px 16px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 14px 16px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: #f8faff; }
+  td .rowbtn { background: none; border: 0; padding: 0; cursor: pointer; font-weight: 700; text-align: left; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
+  .num { text-align: right; white-space: nowrap; }
+  .pill { display: inline-block; padding: 2px 12px; border-radius: 12px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+  .pill.trial { background: var(--amber-pale); color: var(--amber); }
+  .pill.active, .pill.paid { background: var(--green-pale); color: var(--green); }
+  .pill.expired, .pill.failed { background: var(--red-pale); color: var(--red); }
+  .pill.suspended, .pill.pending { background: var(--slate-pale); color: var(--slate); }
+
+/* ---------- Panneau d'un utilisateur ---------- */
+  .scrim { position: fixed; inset: 0; background: rgba(10, 26, 58, 0.45); z-index: 20; }
+  .panel {
+    position: fixed; top: 0; right: 0; bottom: 0; width: min(460px, 100%); background: #fff; z-index: 21;
+    padding: 28px 28px 40px; overflow-y: auto; box-shadow: -12px 0 40px rgba(10, 26, 58, 0.2);
+  }
+  .panel header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 20px; }
+  .panel h2 { margin: 0; font-size: 22px; }
+  .panel .close { background: none; border: 0; font-size: 28px; line-height: 1; cursor: pointer; min-width: 44px; min-height: 44px; border-radius: 10px; }
+  .panel .close:hover { background: var(--bg); }
+  dl.facts-list { margin: 0 0 24px; display: grid; grid-template-columns: 140px 1fr; gap: 10px 12px; }
+  dl.facts-list dt { color: var(--muted); }
+  dl.facts-list dd { margin: 0; font-weight: 600; }
+  .action { border-top: 1px solid var(--line); padding-top: 20px; margin-top: 20px; }
+  .action h3 { margin: 0 0 4px; font-size: 17px; }
+  .action p { margin: 0 0 12px; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: #fff;
+    padding: 14px 22px; border-radius: 14px; z-index: 40; max-width: calc(100% - 32px); font-weight: 600;
+  }
+  .toast[hidden] { display: none; }
+  .fatal { max-width: 560px; margin: 15vh auto; padding: 24px; background: #fff; border-radius: 16px; }
+
+  @media (max-width: 900px) {
+    .shell { grid-template-columns: 1fr; }
+    .side { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 12px 16px; }
+    .side-brand { padding: 0 8px 0 0; }
+    .nav { flex-direction: row; flex-wrap: wrap; }
+    .side-foot { margin-top: 0; margin-left: auto; }
+    .main { padding: 20px 16px 48px; }
+    .hero, .twocol { grid-template-columns: 1fr; }
+    .twocol { gap: 28px; }
+    .facts { grid-template-columns: 1fr; }
+    .fact + .fact { border-left: 0; border-top: 1px solid var(--line); padding-left: 4px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
+.gate-brand strong, .side-brand strong { display: none; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+'use strict';
+
+/* =====================================================================
+   CARNEX Admin : page privée de l'administrateur.
+   - Elle n'a besoin que de l'adresse du projet Supabase et de sa clé
+     PUBLIQUE (anon / publishable). Jamais la clé secrète (service_role).
+   - Toutes les actions passent par des fonctions du serveur qui refusent
+     toute personne qui n'est pas dans la table admin_users.
+   ===================================================================== */
+
+const CFG_KEY = 'carnex_admin_cfg';
+const DAY = 86400000;
+
+const state = {
+  cfg: null, sb: null, session: null,
+  view: 'dashboard',
+  users: [], payments: [], logs: [], promotions: [], stats: null,
+  settings: {},
+  filter: 'all', q: '',
+  selected: null,
+  updatedAt: null,
+  timer: null,
+};
+
+/* ---------- Petits outils ---------- */
+const root = document.getElementById('app');
+
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === false || v === null || v === undefined) continue;
+    if (k === 'class') el.className = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : String(v));
+  }
+  for (const c of kids.flat()) {
+    if (c === null || c === undefined || c === false) continue;
+    el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return el;
+}
+
+const nf = new Intl.NumberFormat('fr-FR');
+const money = (n) => nf.format(Number(n || 0)).replace(/\u202f|\u00a0/g, ' ') + ' FCFA';
+const count = (n) => nf.format(Number(n || 0)).replace(/\u202f|\u00a0/g, ' ');
+const dFmt = new Intl.DateTimeFormat('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
+const dtFmt = new Intl.DateTimeFormat('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+const fmtDate = (v) => (v ? dFmt.format(new Date(v)) : '—');
+const fmtDT = (v) => (v ? dtFmt.format(new Date(v)) : '—');
+const daysLeft = (v) => (v ? Math.ceil((new Date(v) - Date.now()) / DAY) : null);
+
+const STATUS = {
+  trial: 'Essai', active: 'Abonné', expired: 'Expiré', suspended: 'Suspendu',
+  paid: 'Payé', pending: 'En attente', failed: 'Échoué',
+};
+const pill = (s) => h('span', { class: 'pill ' + s }, STATUS[s] || s);
+
+function accessEnd(u) {
+  const a = u.paid_until ? new Date(u.paid_until) : null;
+  const b = u.trial_ends_at ? new Date(u.trial_ends_at) : null;
+  const m = a && b ? (a > b ? a : b) : a || b;
+  return m ? m.toISOString() : null;
+}
+
+function logoMark(size) {
+  const img = document.createElement('img');
+  img.src = './assets/carnex-admin-logo.png';
+  img.alt = 'CARNEX ADMIN';
+  img.style.display = 'block';
+  img.style.width = size >= 34 ? '190px' : '155px';
+  img.style.maxWidth = '100%';
+  img.style.height = 'auto';
+  img.style.objectFit = 'contain';
+  return img;
+}
+
+let toastTimer = null;
+function toast(text) {
+  const t = document.getElementById('toast');
+  t.textContent = text;
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, 4500);
+}
+
+function setScreen(node) {
+  root.replaceChildren(node);
+}
+
+/* ---------- Connexion à Supabase ---------- */
+function loadCfg() {
+  try { return JSON.parse(localStorage.getItem(CFG_KEY) || 'null'); } catch (e) { return null; }
+}
+function saveCfg(c) {
+  try { localStorage.setItem(CFG_KEY, JSON.stringify(c)); } catch (e) { /* sans stockage, on redemandera */ }
+}
+function clearCfg() {
+  try { localStorage.removeItem(CFG_KEY); } catch (e) { /* rien */ }
+}
+function isSecretKey(k) {
+  if (/^sb_secret_/.test(k)) return true;
+  try {
+    const p = JSON.parse(atob(k.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    return p.role === 'service_role';
+  } catch (e) { return false; }
+}
+function connect(cfg) {
+  state.cfg = cfg;
+  state.sb = window.supabase.createClient(cfg.url, cfg.key, {
+    auth: { persistSession: true, autoRefreshToken: true },
+  });
+}
+
+/* ---------- Écran : première connexion à Supabase ---------- */
+function renderSetup(message) {
+  const msg = h('p', { class: 'msg', role: 'alert' }, message || '');
+  const url = h('input', { type: 'url', id: 'cfg-url', placeholder: 'https://xxxxxxxx.supabase.co', autocomplete: 'off', required: true });
+  const key = h('input', { type: 'password', id: 'cfg-key', placeholder: 'Clé publique (anon / publishable)', autocomplete: 'off', required: true });
+  const save = (e) => {
+    e.preventDefault();
+    const cfg = { url: url.value.trim().replace(/\/+$/, ''), key: key.value.trim() };
+    if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(cfg.url)) {
+      msg.textContent = "L'adresse doit ressembler à https://xxxxxxxx.supabase.co"; return;
+    }
+    if (isSecretKey(cfg.key)) {
+      msg.textContent = "Cette clé est la clé secrète. Ne la mets jamais ici : utilise la clé publique (anon / publishable)."; return;
+    }
+    if (cfg.key.length < 20) { msg.textContent = 'La clé semble incomplète.'; return; }
+    saveCfg(cfg);
+    boot();
+  };
+  setScreen(h('main', { class: 'gate' },
+    h('form', { class: 'gate-box', onsubmit: save },
+      h('div', { class: 'gate-brand' }, logoMark(34), h('strong', null, 'CARNEX Admin')),
+      h('h1', null, 'Relier au projet Supabase'),
+      h('p', null, 'À faire une seule fois. Les deux informations sont dans Supabase, sous Project Settings puis API.'),
+      h('label', { class: 'field' }, h('span', null, 'Adresse du projet (Project URL)'), url),
+      h('label', { class: 'field' }, h('span', null, 'Clé publique'), key),
+      msg,
+      h('button', { class: 'btn block', type: 'submit' }, 'Enregistrer'),
+      h('p', { class: 'tiny', style: 'margin:16px 0 0' }, 'Ces informations restent dans ce navigateur. Ne colle jamais la clé « service_role » ou « secret ».'),
+    )));
+}
+
+/* ---------- Écran : connexion de l'administrateur ---------- */
+function renderLogin(message) {
+  const msg = h('p', { class: 'msg', role: 'alert' }, message || '');
+  const email = h('input', { type: 'text', id: 'email', autocomplete: 'username', required: true });
+  const pass = h('input', { type: 'password', id: 'password', autocomplete: 'current-password', required: true });
+  const btn = h('button', { class: 'btn block', type: 'submit' }, 'Se connecter');
+  const submit = async (e) => {
+    e.preventDefault();
+    msg.textContent = '';
+    btn.disabled = true;
+    const { data, error } = await state.sb.auth.signInWithPassword({ email: (email.value.trim().toLowerCase() === 'codemaster' ? 'gayebaba122@gmail.com' : email.value.trim()), password: pass.value });
+    btn.disabled = false;
+    if (error) { msg.textContent = 'Nom ou mot de passe incorrect.'; return; }
+    state.session = data.session;
+    enterApp();
+  };
+  setScreen(h('main', { class: 'gate' },
+    h('form', { class: 'gate-box', onsubmit: submit },
+      h('div', { class: 'gate-brand' }, logoMark(34), h('strong', null, 'CARNEX Admin')),
+      h('h1', null, 'Espace réservé'),
+      h('p', null, "Connecte-toi avec ton compte administrateur."),
+      h('label', { class: 'field' }, h('span', null, 'Nom'), email),
+      h('label', { class: 'field' }, h('span', null, 'Mot de passe'), pass),
+      msg, btn,
+      h('p', { class: 'tiny', style: 'margin:16px 0 0' },
+        h('button', { type: 'button', class: 'btn ghost small', onclick: resetConnection }, 'Changer de projet Supabase')),
+    )));
+  email.focus();
+}
+
+function renderFatal(text) {
+  setScreen(h('main', { class: 'fatal', role: 'alert' },
+    h('h1', null, 'Impossible de charger les données'),
+    h('p', null, text),
+    h('p', { class: 'tiny' }, "Vérifie que le fichier carnex_supabase_schema.sql a bien été exécuté, et que ton compte figure dans admin_users."),
+    h('button', { class: 'btn', onclick: () => boot() }, 'Réessayer'),
+  ));
+}
+
+async function resetConnection() {
+  try { if (state.sb) await state.sb.auth.signOut(); } catch (e) { /* rien */ }
+  clearCfg();
+  state.cfg = null; state.sb = null; state.session = null;
+  stopRefresh();
+  renderSetup();
+}
+
+/* ---------- Chargement des données ---------- */
+async function loadAll() {
+  const sb = state.sb;
+  const stats = await sb.rpc('admin_stats');
+  if (stats.error) {
+    if (/Accès refusé/i.test(stats.error.message)) {
+      await sb.auth.signOut();
+      state.session = null;
+      renderLogin("Ce compte n'a pas accès à CARNEX Admin.");
+      return false;
+    }
+    renderFatal(stats.error.message);
+    return false;
+  }
+  const [users, pays, logs, settings, promotions] = await Promise.all([
+    sb.rpc('admin_list_users'),
+    sb.from('subscription_payments').select('*').order('created_at', { ascending: false }).limit(200),
+    sb.from('admin_audit_logs').select('*').order('created_at', { ascending: false }).limit(200),
+    sb.from('app_settings').select('settings').eq('id', 1).maybeSingle(),
+    sb.from('promotions').select('*').order('created_at', { ascending: false }).limit(200),
+  ]);
+  const err = users.error || pays.error || logs.error || settings.error || promotions.error;
+  if (err) { renderFatal(err.message); return false; }
+  Object.assign(state, {
+    stats: stats.data, users: users.data || [], payments: pays.data || [], logs: logs.data || [], promotions: promotions.data || [],
+    settings: settings.data?.settings || {},
+    updatedAt: new Date(),
+  });
+  return true;
+}
+
+async function boot() {
+  stopRefresh();
+  const cfg = loadCfg();
+  if (!cfg) { renderSetup(); return; }
+  if (isSecretKey(cfg.key)) { clearCfg(); renderSetup('La clé enregistrée est une clé secrète : elle a été effacée. Utilise la clé publique.'); return; }
+  connect(cfg);
+  const { data } = await state.sb.auth.getSession();
+  state.session = data && data.session;
+  if (!state.session) { renderLogin(); return; }
+  enterApp();
+}
+
+async function enterApp() {
+  setScreen(h('main', { class: 'fatal' }, h('p', null, 'Chargement…')));
+  if (!(await loadAll())) return;
+  state.selected = null;
+  render();
+  startRefresh();
+}
+
+function startRefresh() {
+  stopRefresh();
+  state.timer = setInterval(async () => {
+    if (state.selected || state.view === 'settings' || state.view === 'promotions' || document.hidden) return;   // on ne touche pas à l'écran pendant une saisie
+    if (await loadAll()) render();
+  }, 60000);
+}
+function stopRefresh() { if (state.timer) { clearInterval(state.timer); state.timer = null; } }
+
+async function refreshNow() {
+  if (await loadAll()) { render(); toast('Données actualisées'); }
+}
+
+/* ---------- Coque de l'application ---------- */
+const VIEWS = [
+  ['dashboard', 'Tableau de bord'],
+  ['users', 'Utilisateurs'],
+  ['payments', 'Paiements'],
+  ['logs', 'Journal'],
+  ['promotions', 'Promotions'],
+  ['settings', 'Paramètres'],
+];
+
+function render() {
+  const nav = h('nav', { class: 'nav', 'aria-label': 'Sections' },
+    VIEWS.map(([id, label]) =>
+      h('button', {
+        type: 'button', 'aria-current': state.view === id ? 'page' : false,
+        onclick: () => { state.view = id; state.selected = null; render(); },
+      }, label)));
+  const email = state.session && state.session.user ? state.session.user.email : '';
+  const side = h('aside', { class: 'side' },
+    h('div', { class: 'side-brand' }, logoMark(30), h('strong', null, 'CARNEX', h('small', null, 'Administration'))),
+    nav,
+    h('div', { class: 'side-foot' },
+      h('span', null, email),
+      h('button', { type: 'button', onclick: logout }, 'Se déconnecter'),
+      h('button', { type: 'button', onclick: resetConnection }, 'Changer de projet')));
+
+  const body = { dashboard: dashboardView, users: usersView, payments: paymentsView, logs: logsView, promotions: promotionsView, settings: settingsView }[state.view]();
+  const shell = h('div', { class: 'shell' }, side, h('main', { class: 'main', id: 'main' }, body));
+  setScreen(shell);
+  if (state.selected) shell.append(...userPanel());
+}
+
+function promotionsView() {
+  const rows = state.promotions || [];
+  const editingId = state.promotionEditingId || null;
+  const editing = rows.find(p => p.id === editingId) || null;
+
+  const localValue = (value) => {
+    if (!value) return '';
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return '';
+    return new Date(d.getTime() - d.getTimezoneOffset() * 60000)
+      .toISOString().slice(0, 16);
+  };
+
+  const statusOf = (p) => {
+    const now = Date.now();
+    if (!p.is_active) return ['Désactivée', 'suspended'];
+    if (now < new Date(p.starts_at).getTime()) return ['Programmée', 'trial'];
+    if (now > new Date(p.ends_at).getTime()) return ['Terminée', 'expired'];
+    return ['Active', 'active'];
+  };
+
+  const reduction = (p) =>
+    p.promotion_type === 'percentage'
+      ? Number(p.promotion_value) + ' %'
+      : money(p.promotion_value);
+
+  const formMessage = h('p', { class: 'msg', role: 'status' });
+
+  const name = h('input', {
+    id: 'promo-name', type: 'text', required: true,
+    maxlength: 100, placeholder: 'Ex. Promotion de lancement',
+    value: editing?.name || ''
+  });
+
+  const type = h('select', { id: 'promo-type' },
+    h('option', { value: 'percentage' }, 'Pourcentage (%)'),
+    h('option', { value: 'fixed' }, 'Montant fixe (FCFA)'));
+  type.value = editing?.promotion_type || 'percentage';
+
+  const value = h('input', {
+    id: 'promo-value', type: 'number', required: true,
+    min: '0.01', step: '0.01',
+    placeholder: 'Ex. 20',
+    value: editing?.promotion_value ?? ''
+  });
+
+  const target = h('select', { id: 'promo-target' },
+    h('option', { value: 'all' }, 'Tous les clients'),
+    h('option', { value: 'new' }, 'Nouveaux clients'),
+    h('option', { value: 'existing' }, 'Clients existants'));
+  target.value = editing?.promotion_target || 'all';
+
+  const starts = h('input', {
+    id: 'promo-start', type: 'datetime-local', required: true,
+    value: localValue(editing?.starts_at)
+  });
+
+  const ends = h('input', {
+    id: 'promo-end', type: 'datetime-local', required: true,
+    value: localValue(editing?.ends_at)
+  });
+
+  const active = h('select', { id: 'promo-active' },
+    h('option', { value: 'true' }, 'Oui'),
+    h('option', { value: 'false' }, 'Non'));
+  active.value = String(editing ? editing.is_active : true);
+
+  const field = (label, control) =>
+    h('label', { class: 'field' }, h('span', null, label), control);
+
+  const cancel = h('button', {
+    type: 'button', class: 'btn ghost',
+    onclick: () => {
+      state.promotionEditingId = null;
+      render();
+    }
+  }, 'Annuler');
+
+  const save = h('button', {
+    type: 'submit', class: 'btn'
+  }, editing ? 'Enregistrer les modifications' : 'Créer la promotion');
+
+  const form = h('form', { class: 'action' },
+    h('h2', { class: 'section-title' },
+      editing ? 'Modifier la promotion' : 'Créer une promotion'),
+    h('div', { class: 'twocol' },
+      field('Nom de la campagne', name),
+      field('Type de réduction', type),
+      field('Valeur de la réduction', value),
+      field('Clientèle concernée', target),
+      field('Date et heure de début', starts),
+      field('Date et heure de fin', ends),
+      field('Promotion activée', active)),
+    formMessage,
+    save,
+    ' ',
+    editing ? cancel : null
+  );
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const amount = Number(value.value);
+    const startDate = new Date(starts.value);
+    const endDate = new Date(ends.value);
+
+    if (!name.value.trim()) {
+      formMessage.textContent = 'Le nom de la campagne est obligatoire.';
+      return;
+    }
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+      formMessage.textContent = 'La valeur de la réduction doit être supérieure à zéro.';
+      return;
+    }
+
+    if (type.value === 'percentage' && amount > 100) {
+      formMessage.textContent = 'Le pourcentage ne peut pas dépasser 100 %.';
+      return;
+    }
+
+    if (!starts.value || !ends.value ||
+        Number.isNaN(startDate.getTime()) ||
+        Number.isNaN(endDate.getTime()) ||
+        endDate <= startDate) {
+      formMessage.textContent = 'Vérifie les dates : la fin doit être après le début.';
+      return;
+    }
+
+    save.disabled = true;
+    formMessage.textContent = 'Enregistrement en cours...';
+
+    const payload = {
+      name: name.value.trim(),
+      promotion_type: type.value,
+      promotion_value: amount,
+      promotion_target: target.value,
+      starts_at: startDate.toISOString(),
+      ends_at: endDate.toISOString(),
+      is_active: active.value === 'true',
+      updated_at: new Date().toISOString()
+    };
+
+    let result;
+
+    if (editing) {
+      result = await state.sb.from('promotions')
+        .update(payload).eq('id', editing.id);
+    } else {
+      payload.created_by = state.session.user.id;
+      result = await state.sb.from('promotions').insert(payload);
+    }
+
+    save.disabled = false;
+
+    if (result.error) {
+      formMessage.textContent = 'Erreur : ' + result.error.message;
+      return;
+    }
+
+    state.promotionEditingId = null;
+
+    if (await loadAll()) {
+      render();
+      toast(editing ? 'Promotion modifiée avec succès' : 'Promotion créée avec succès');
+    }
+  });
+
+  const cards = rows.map((p) => {
+    const [status, statusClass] = statusOf(p);
+
+    const now = Date.now();
+    const start = new Date(p.starts_at).getTime();
+    const end = new Date(p.ends_at).getTime();
+    const duration = end - start;
+    const progress = duration > 0
+      ? Math.max(0, Math.min(100, ((now - start) / duration) * 100))
+      : 0;
+
+    const progressBar = h('div', {
+      style: 'height:9px;background:var(--line);border-radius:10px;overflow:hidden;margin:10px 0'
+    }, h('div', {
+      style: 'height:100%;width:' + progress + '%;background:var(--blue);border-radius:10px'
+    }));
+
+    const edit = h('button', {
+      class: 'btn ghost small', type: 'button',
+      onclick: () => {
+        state.promotionEditingId = p.id;
+        render();
+      }
+    }, 'Modifier');
+
+    const toggle = h('button', {
+      class: 'btn ghost small', type: 'button',
+      onclick: async () => {
+        const { error } = await state.sb.from('promotions')
+          .update({
+            is_active: !p.is_active,
+            updated_at: new Date().toISOString()
+          }).eq('id', p.id);
+
+        if (error) {
+          toast('Erreur : ' + error.message);
+          return;
+        }
+
+        if (await loadAll()) {
+          render();
+          toast('Statut de la promotion modifié');
+        }
+      }
+    }, p.is_active ? 'Désactiver' : 'Activer');
+
+    const remove = h('button', {
+      class: 'btn danger small', type: 'button',
+      onclick: async () => {
+        if (!confirm('Supprimer définitivement cette promotion ?')) return;
+
+        const { error } = await state.sb.from('promotions')
+          .delete().eq('id', p.id);
+
+        if (error) {
+          toast('Erreur : ' + error.message);
+          return;
+        }
+
+        if (await loadAll()) {
+          state.promotionEditingId = null;
+          render();
+          toast('Promotion supprimée');
+        }
+      }
+    }, 'Supprimer');
+
+    return h('section', {
+      class: 'action',
+      style: 'border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px'
+    },
+      h('div', {
+        style: 'display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap'
+      },
+        h('h2', { class: 'section-title' }, p.name),
+        h('span', { class: 'pill ' + statusClass }, status)),
+      h('p', null, h('strong', null, reduction(p))),
+      h('p', { class: 'tiny' },
+        'Clientèle : ',
+        ({ all: 'Tous les clients', new: 'Nouveaux clients', existing: 'Clients existants' })[p.promotion_target] || p.promotion_target),
+      h('p', { class: 'tiny' }, 'Début : ' + fmtDT(p.starts_at)),
+      h('p', { class: 'tiny' }, 'Fin : ' + fmtDT(p.ends_at)),
+      progressBar,
+      status === 'Active'
+        ? h('p', { class: 'tiny' },
+            'Temps restant : ' + Math.max(0, Math.ceil((end - now) / DAY)) + ' jour(s)')
+        : null,
+      h('div', { class: 'tools' }, edit, toggle, remove)
+    );
+  });
+
+  const activeCount = rows.filter(p => statusOf(p)[0] === 'Active').length;
+  const scheduledCount = rows.filter(p => statusOf(p)[0] === 'Programmée').length;
+  const expiredCount = rows.filter(p => statusOf(p)[0] === 'Terminée').length;
+
+  return h('div', null,
+    pageHead('Promotions'),
+    h('section', { class: 'facts' },
+      fact(count(activeCount), 'campagnes actives'),
+      fact(count(scheduledCount), 'campagnes programmées'),
+      fact(count(expiredCount), 'campagnes terminées')),
+    form,
+    h('section', { class: 'action' },
+      h('h2', { class: 'section-title' }, 'Historique des campagnes'),
+      rows.length
+        ? cards
+        : h('p', { class: 'empty' }, 'Aucune promotion enregistrée pour le moment.')
+    )
+  );
+}
+async function logout() {
+  stopRefresh();
+  await state.sb.auth.signOut();
+  state.session = null;
+  renderLogin();
+}
+
+function pageHead(title, extra) {
+  return h('div', { class: 'head' },
+    h('div', null, h('h1', null, title),
+      h('div', { class: 'tiny' }, 'Mis à jour à ' + (state.updatedAt ? fmtDT(state.updatedAt) : '—'))),
+    h('div', null, extra, ' ', h('button', { class: 'btn ghost small', type: 'button', onclick: refreshNow }, 'Actualiser')));
+}
+
+/* ---------- Tableau de bord ---------- */
+function dashboardView() {
+  const s = state.stats || {};
+  const parts = [
+    ['trial', 'En essai', s.trial], ['active', 'Abonnés', s.subscribed],
+    ['expired', 'Expirés', s.expired], ['suspended', 'Suspendus', s.suspended],
+  ];
+  const total = parts.reduce((a, p) => a + Number(p[2] || 0), 0);
+  const bar = total === 0
+    ? h('div', { class: 'bar', role: 'img', 'aria-label': 'Aucun inscrit' })
+    : h('div', { class: 'bar', role: 'img', 'aria-label': 'Répartition des utilisateurs par statut' },
+        parts.map(([k, , n]) => h('span', { class: 'seg ' + k, style: 'flex:' + Number(n || 0) })));
+  const colors = { trial: '#e0a21a', active: '#35c28c', expired: '#ef6a5e', suspended: '#8da0bf' };
+
+  const hero = h('section', { class: 'hero', 'aria-label': 'Résumé' },
+    h('div', null,
+      h('p', { class: 'label' }, 'Revenus de ce mois'),
+      h('p', { class: 'big' }, money(s.revenue_month)),
+      h('p', { class: 'sub' }, money(s.revenue_total) + ' encaissés depuis le début')),
+    h('div', null, bar,
+      total === 0 ? h('p', { class: 'sub' }, "Aucun inscrit pour l'instant.") : null,
+      h('ul', { class: 'legend' }, parts.map(([k, label, n]) =>
+        h('li', null, h('span', { class: 'dot', style: 'background:' + colors[k] }), label, h('b', null, count(n)))))));
+
+  const facts = h('section', { class: 'facts' },
+    fact(count(s.total_users), 'boutiquiers inscrits'),
+    fact(count(s.active_last_30_days), 'boutiques actives ces 30 derniers jours'),
+    fact(count(s.expired), 'abonnements expirés à relancer'));
+
+  const soon = state.users.filter((u) => u.status === 'trial' && daysLeft(u.trial_ends_at) <= 3);
+  const recent = state.users.filter((u) => Date.now() - new Date(u.created_at) < 7 * DAY).slice(0, 8);
+
+  const listSoon = state.users.length === 0 ? [] : soon;
+  const cols = h('div', { class: 'twocol' },
+    h('section', null, h('h2', null, 'Essais qui se terminent bientôt'),
+      listSoon.length === 0
+        ? h('p', { class: 'empty' }, 'Aucun essai ne se termine dans les 3 prochains jours.')
+        : h('ul', { class: 'list' }, listSoon.map((u) => userLine(u, 'J-' + Math.max(0, daysLeft(u.trial_ends_at)))))),
+    h('section', null, h('h2', null, 'Nouveaux inscrits (7 jours)'),
+      recent.length === 0
+        ? h('p', { class: 'empty' }, "Personne ne s'est inscrit cette semaine.")
+        : h('ul', { class: 'list' }, recent.map((u) => userLine(u, fmtDate(u.created_at))))));
+
+  return h('div', null, pageHead('Tableau de bord'), hero, facts, cols);
+}
+function fact(n, label) {
+  return h('div', { class: 'fact' }, h('div', { class: 'n' }, n), h('div', { class: 'l' }, label));
+}
+function userLine(u, meta) {
+  return h('li', null,
+    h('button', { class: 'rowbtn', type: 'button', onclick: () => openUser(u.user_id) }, u.shop_name || u.phone || 'Sans nom'),
+    h('span', { class: 'meta' }, meta));
+}
+
+/* ---------- Utilisateurs ---------- */
+function filteredUsers() {
+  const q = state.q.trim().toLowerCase();
+  return state.users.filter((u) =>
+    (state.filter === 'all' || u.status === state.filter) &&
+    (!q || (u.phone || '').toLowerCase().includes(q) || (u.shop_name || '').toLowerCase().includes(q)));
+}
+
+function userRows() {
+  const rows = filteredUsers();
+  if (rows.length === 0) {
+    return [h('tr', null, h('td', { colspan: 5 }, h('span', { class: 'empty' },
+      state.users.length === 0 ? "Aucun utilisateur pour l'instant. Ils apparaîtront ici dès leur inscription."
+        : 'Aucun utilisateur ne correspond à cette recherche.')))];
+  }
+  return rows.map((u) => {
+    const end = accessEnd(u);
+    const left = daysLeft(end);
+    return h('tr', null,
+      h('td', null, h('button', { class: 'rowbtn', type: 'button', onclick: () => openUser(u.user_id) }, u.shop_name || 'Boutique non créée')),
+      h('td', null, u.phone || '—'),
+      h('td', null, pill(u.status)),
+      h('td', null, fmtDate(u.created_at)),
+      h('td', null, fmtDate(end), left !== null && left >= 0 && (u.status === 'trial' || u.status === 'active')
+        ? h('span', { class: 'tiny' }, ' · ' + left + ' j') : null));
+  });
+}
+
+function usersView() {
+  const FILTERS = [['all', 'Tous'], ['trial', 'Essai'], ['active', 'Abonnés'], ['expired', 'Impayés (expirés)'], ['suspended', 'Suspendus']];
+  const tbody = h('tbody', { id: 'rows' }, userRows());
+  const chips = h('div', { class: 'chips', role: 'group', 'aria-label': 'Filtrer par statut' });
+  const drawChips = () => chips.replaceChildren(...FILTERS.map(([id, label]) =>
+    h('button', {
+      class: 'chip', type: 'button', 'aria-pressed': state.filter === id ? 'true' : 'false',
+      onclick: () => { state.filter = id; drawChips(); tbody.replaceChildren(...userRows()); },
+    }, label)));
+  drawChips();
+  const search = h('input', {
+    type: 'search', value: state.q, placeholder: 'Rechercher un numéro ou une boutique', 'aria-label': 'Rechercher',
+    oninput: (e) => { state.q = e.target.value; tbody.replaceChildren(...userRows()); },
+  });
+  return h('div', null, pageHead('Utilisateurs'),
+    h('div', { class: 'tools' }, h('label', { class: 'field search', style: 'margin:0' }, h('span', { class: 'sr-only' }, 'Rechercher'), search), chips),
+    h('div', { class: 'table-wrap' }, h('table', null,
+      h('thead', null, h('tr', null, ['Boutique', 'Téléphone', 'Statut', 'Inscrit le', "Fin d'accès"].map((t) => h('th', { scope: 'col' }, t)))),
+      tbody)));
+}
+
+/* ---------- Paiements ---------- */
+function paymentsView() {
+  const byId = Object.fromEntries(state.users.map((u) => [u.user_id, u]));
+  const rows = state.payments.length === 0
+    ? [h('tr', null, h('td', { colspan: 6 }, h('span', { class: 'empty' }, "Aucun paiement d'abonnement pour l'instant. Ils apparaîtront ici dès le premier paiement Wave.")))]
+    : state.payments.map((p) => {
+        const u = byId[p.user_id];
+        return h('tr', null,
+          h('td', null, fmtDT(p.paid_at || p.created_at)),
+          h('td', null, u ? h('button', { class: 'rowbtn', type: 'button', onclick: () => openUser(u.user_id) }, u.shop_name || u.phone || 'Utilisateur') : '—'),
+          h('td', { class: 'num' }, money(p.amount)),
+          h('td', null, pill(p.status)),
+          h('td', null, p.provider_reference || '—'),
+          h('td', null, p.period_start ? fmtDate(p.period_start) + ' au ' + fmtDate(p.period_end) : '—'));
+      });
+  return h('div', null, pageHead('Paiements'),
+    h('div', { class: 'table-wrap' }, h('table', null,
+      h('thead', null, h('tr', null, ['Date', 'Boutique', 'Montant', 'Statut', 'Référence Wave', 'Période couverte'].map((t, i) =>
+        h('th', { scope: 'col', class: i === 2 ? 'num' : '' }, t)))),
+      h('tbody', null, rows))));
+}
+
+/* ---------- Journal ---------- */
+const ACTIONS = { suspend: 'Suspension', reactivate: 'Réactivation', extend_subscription: 'Prolongation' };
+function logsView() {
+  const byId = Object.fromEntries(state.users.map((u) => [u.user_id, u]));
+  const rows = state.logs.length === 0
+    ? [h('tr', null, h('td', { colspan: 4 }, h('span', { class: 'empty' }, "Aucune action d'administration pour l'instant.")))]
+    : state.logs.map((l) => {
+        const u = byId[l.target_user_id];
+        const d = l.details || {};
+        const detail = [d.days ? d.days + ' jours' : null, d.reason ? 'Motif : ' + d.reason : null].filter(Boolean).join(' · ');
+        return h('tr', null,
+          h('td', null, fmtDT(l.created_at)),
+          h('td', null, ACTIONS[l.action] || l.action),
+          h('td', null, u ? (u.shop_name || u.phone) : '—'),
+          h('td', null, detail || '—'));
+      });
+  return h('div', null, pageHead('Journal des actions'),
+    h('p', { class: 'tiny' }, 'Chaque action faite ici est gardée et ne peut pas être modifiée.'),
+    h('div', { class: 'table-wrap' }, h('table', null,
+      h('thead', null, h('tr', null, ['Date', 'Action', 'Boutique', 'Détail'].map((t) => h('th', { scope: 'col' }, t)))),
+      h('tbody', null, rows))));
+}
+
+/* ---------- Sauvegarde temporaire des paramètres ---------- */
+const SETTINGS_DRAFT_KEY = 'carnex_admin_settings_draft';
+
+function getSettingsDraft() {
+  try {
+    return JSON.parse(localStorage.getItem(SETTINGS_DRAFT_KEY) || '{}');
+  } catch {
+    return {};
+  }
+}
+
+function saveSettingsDraft(key, value) {
+  try {
+    const draft = getSettingsDraft();
+    draft[key] = value;
+    localStorage.setItem(SETTINGS_DRAFT_KEY, JSON.stringify(draft));
+  } catch (err) {
+    console.warn('Sauvegarde temporaire impossible:', err);
+  }
+}
+
+/* ---------- Paramètres CARNEX ---------- */
+function settingsView() {
+  const s = state.settings || {};
+
+  const input = (key, type = 'text', placeholder = '') => {
+    const el = h('input', {
+      type,
+      placeholder,
+      id: 'setting-' + key,
+      ...(type === 'number' ? { min: 0, step: 1 } : {}),
+    });
+    const draft = getSettingsDraft();
+    el.value = Object.prototype.hasOwnProperty.call(draft, key) ? draft[key] : (s[key] ?? '');
+    el.addEventListener('input', () => saveSettingsDraft(key, el.value));
+    return el;
+  };
+
+  const select = (key, choices) => {
+    const el = h('select', { id: 'setting-' + key },
+      choices.map(([value, label]) =>
+        h('option', { value, selected: (s[key] || choices[0][0]) === value }, label)));
+    const draft = getSettingsDraft();
+    el.value = Object.prototype.hasOwnProperty.call(draft, key) ? draft[key] : (s[key] || choices[0][0]);
+    el.addEventListener('change', () => saveSettingsDraft(key, el.value));
+    return el;
+  };
+
+  const field = (label, control) =>
+    h('label', { class: 'field' }, h('span', null, label), control);
+
+  const message = h('p', { class: 'msg', role: 'status' });
+
+  const save = h('button', {
+    class: 'btn',
+    type: 'button',
+    onclick: async () => {
+      save.disabled = true;
+      message.textContent = 'Enregistrement en cours...';
+      message.className = 'msg';
+
+      const values = {
+        ...s,
+        business_name: document.getElementById('setting-business_name').value.trim(),
+        contact_phone: document.getElementById('setting-contact_phone').value.trim(),
+        contact_email: document.getElementById('setting-contact_email').value.trim(),
+        wave_phone: document.getElementById('setting-wave_phone').value.trim(),
+        wave_link: document.getElementById('setting-wave_link').value.trim(),
+        orange_money_phone: document.getElementById('setting-orange_money_phone').value.trim(),
+        payment_mode: document.getElementById('setting-payment_mode').value,
+        price_monthly: Number(document.getElementById('setting-price_monthly').value || 0),
+        price_quarterly: Number(document.getElementById('setting-price_quarterly').value || 0),
+        price_half_yearly: Number(document.getElementById('setting-price_half_yearly').value || 0),
+        price_yearly: Number(document.getElementById('setting-price_yearly').value || 0),
+        trial_days: Number(document.getElementById('setting-trial_days').value || 0),
+        promotion_enabled: document.getElementById('setting-promotion_enabled').value === 'true',
+        promotion_type: document.getElementById('setting-promotion_type').value,
+        promotion_value: Number(document.getElementById('setting-promotion_value').value || 0),
+        promotion_target: document.getElementById('setting-promotion_target').value,
+      };
+
+      if (Object.values({
+        price_monthly: values.price_monthly,
+        price_quarterly: values.price_quarterly,
+        price_half_yearly: values.price_half_yearly,
+        price_yearly: values.price_yearly,
+        trial_days: values.trial_days,
+        promotion_value: values.promotion_value,
+      }).some(v => !Number.isFinite(v) || v < 0)) {
+        message.textContent = 'Vérifie les montants et les durées.';
+        save.disabled = false;
+        return;
+      }
+
+      const { error } = await state.sb.from('app_settings').upsert({
+        id: 1,
+        settings: values,
+        updated_at: new Date().toISOString(),
+        updated_by: state.session.user.id,
+      }, { onConflict: 'id' });
+
+      save.disabled = false;
+
+      if (error) {
+        message.textContent = 'Erreur : ' + error.message;
+        return;
+      }
+
+      if (await loadAll()) {
+        render();
+        toast('Paramètres enregistrés avec succès');
+      }
+    },
+  }, 'Enregistrer les paramètres');
+
+  return h('div', null,
+    pageHead('Paramètres'),
+
+    h('section', { class: 'action' },
+      h('h2', { class: 'section-title' }, 'Identité CARNEX'),
+      h('div', { class: 'twocol' },
+        h('div', null,
+          field('Nom commercial', input('business_name', 'text', 'CARNEX')),
+          field('Téléphone de contact', input('contact_phone', 'tel', 'Ex. 77 000 00 00'))),
+        h('div', null,
+          field('Adresse e-mail', input('contact_email', 'email', 'contact@carnex.sn'))))),
+
+    h('section', { class: 'action' },
+      h('h2', { class: 'section-title' }, 'Moyens de paiement'),
+      h('div', { class: 'twocol' },
+        h('div', null,
+          field('Numéro Wave', input('wave_phone', 'tel', 'Numéro de réception Wave')),
+          field('Lien Wave Business', input('wave_link', 'url', 'https://...'))),
+        h('div', null,
+          field('Numéro Orange Money', input('orange_money_phone', 'tel', 'Numéro de réception Orange Money')))),
+      field('Mode de paiement', select('payment_mode', [
+        ['manual', 'Manuel — validation par administrateur'],
+        ['automatic', 'Automatique — après intégration technique'],
+      ])),
+      h('p', { class: 'tiny' }, "Attention : sélectionner le mode automatique ne suffit pas à activer les paiements automatiques. Une intégration fournisseur et une vérification serveur seront nécessaires.")),
+
+    h('section', { class: 'action' },
+      h('h2', { class: 'section-title' }, 'Tarifs des abonnements (FCFA)'),
+      h('div', { class: 'twocol' },
+        h('div', null,
+          field('Mensuel', input('price_monthly', 'number')),
+          field('Trimestriel', input('price_quarterly', 'number'))),
+        h('div', null,
+          field('Semestriel', input('price_half_yearly', 'number')),
+          field('Annuel', input('price_yearly', 'number')))),
+      field("Durée de l'essai gratuit (jours)", input('trial_days', 'number'))),
+
+    h('section', { class: 'action' },
+      h('h2', { class: 'section-title' }, 'Promotions'),
+      field('Promotion activée', select('promotion_enabled', [
+        ['false', 'Non'],
+        ['true', 'Oui'],
+      ])),
+      h('div', { class: 'twocol' },
+        h('div', null,
+          field('Type de réduction', select('promotion_type', [
+            ['percentage', 'Pourcentage (%)'],
+            ['fixed', 'Montant fixe (FCFA)'],
+          ])),
+          field('Valeur de la réduction', input('promotion_value', 'number'))),
+        h('div', null,
+          field('Clientèle concernée', select('promotion_target', [
+            ['all', 'Tous les clients'],
+            ['new', 'Nouveaux clients'],
+            ['existing', 'Clients existants'],
+          ]))))),
+
+    message,
+    save);
+}
+/* ---------- Panneau d'un utilisateur ---------- */
+function openUser(id) { state.selected = id; render(); }
+function closeUser() { state.selected = null; render(); }
+
+function userPanel() {
+  const u = state.users.find((x) => x.user_id === state.selected);
+  if (!u) { state.selected = null; return []; }
+  const end = accessEnd(u);
+  const msg = h('p', { class: 'msg', id: 'panel-msg', role: 'alert' });
+  const suspended = u.status === 'suspended';
+
+  const days = h('input', { type: 'number', id: 'ext-days', min: 1, max: 366, value: 30 });
+  const why1 = h('input', { type: 'text', id: 'ext-reason', placeholder: 'Ex. geste commercial, paiement Wave non reçu' });
+  const why2 = h('input', { type: 'text', id: 'sus-reason', placeholder: suspended ? 'Ex. problème réglé' : 'Ex. fraude, demande du boutiquier' });
+  const bExt = h('button', { class: 'btn', type: 'button' }, 'Prolonger');
+  const bSus = h('button', { class: 'btn ' + (suspended ? '' : 'danger'), type: 'button' }, suspended ? 'Réactiver le compte' : 'Suspendre le compte');
+
+  const run = async (btn, fn) => {
+    msg.textContent = ''; msg.className = 'msg';
+    bExt.disabled = true; bSus.disabled = true;
+    const err = await fn();
+    bExt.disabled = false; bSus.disabled = false;
+    if (err) msg.textContent = err;
+  };
+  bExt.addEventListener('click', () => run(bExt, async () => {
+    const n = parseInt(days.value, 10);
+    const reason = why1.value.trim();
+    if (!n || n < 1 || n > 366) return 'Entre un nombre de jours entre 1 et 366.';
+    if (!reason) return 'Écris un motif : il est gardé dans le journal.';
+    const { data, error } = await state.sb.rpc('admin_extend_subscription', { p_user_id: u.user_id, p_days: n, p_reason: reason });
+    if (error) return error.message;
+    await afterAction("Abonnement prolongé jusqu'au " + fmtDate(data));
+    return null;
+  }));
+  bSus.addEventListener('click', () => run(bSus, async () => {
+    const reason = why2.value.trim();
+    if (!suspended && !reason) return 'Écris un motif : il est gardé dans le journal.';
+    const { error } = await state.sb.rpc('admin_set_suspension', { p_user_id: u.user_id, p_suspend: !suspended, p_reason: reason || null });
+    if (error) return error.message;
+    await afterAction(suspended ? 'Compte réactivé' : 'Compte suspendu');
+    return null;
+  }));
+
+  const scrim = h('div', { class: 'scrim', onclick: closeUser });
+  const panel = h('aside', { class: 'panel', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'panel-title' },
+    h('header', null,
+      h('div', null, h('h2', { id: 'panel-title' }, u.shop_name || 'Boutique non créée'), pill(u.status)),
+      h('button', { class: 'close', type: 'button', 'aria-label': 'Fermer', onclick: closeUser }, '×')),
+    h('dl', { class: 'facts-list' },
+      h('dt', null, 'Téléphone'), h('dd', null, u.phone || '—'),
+      h('dt', null, 'Inscrit le'), h('dd', null, fmtDate(u.created_at)),
+      h('dt', null, "Fin de l'essai"), h('dd', null, fmtDate(u.trial_ends_at)),
+      h('dt', null, "Payé jusqu'au"), h('dd', null, fmtDate(u.paid_until)),
+      h('dt', null, "Fin d'accès"), h('dd', null, fmtDate(end)),
+      suspended ? [h('dt', null, 'Suspendu le'), h('dd', null, fmtDate(u.suspended_at))] : null),
+    msg,
+    h('section', { class: 'action' },
+      h('h3', null, "Prolonger l'abonnement"),
+      h('p', { class: 'tiny' }, "Ajoute des jours d'accès. L'action est notée dans le journal."),
+      h('label', { class: 'field' }, h('span', null, 'Nombre de jours'), days),
+      h('label', { class: 'field' }, h('span', null, 'Motif (obligatoire)'), why1),
+      bExt),
+    h('section', { class: 'action' },
+      h('h3', null, suspended ? 'Compte suspendu' : 'Suspendre le compte'),
+      h('p', { class: 'tiny' }, suspended
+        ? "Le boutiquier est en lecture seule. Ses données sont conservées."
+        : "Le boutiquier passe en lecture seule. Ses données sont conservées. Ce n'est pas la même chose qu'un abonnement expiré."),
+      h('label', { class: 'field' }, h('span', null, suspended ? 'Note (facultatif)' : 'Motif (obligatoire)'), why2),
+      bSus));
+  return [scrim, panel];
+}
+
+async function afterAction(text) {
+  state.selected = null;
+  if (await loadAll()) { render(); toast(text); }
+}
+
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && state.selected) closeUser(); });
+
+boot();
+</script>
+</body>
+</html>
+
+
+
+
+
