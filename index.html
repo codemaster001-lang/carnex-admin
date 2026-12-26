@@ -1166,7 +1166,48 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && state.se
 
 boot();
 </script>
-</body>
+<style id="mobile-fix">
+@media (max-width: 700px) {
+  .shell { display: block; }
+  .side { display: grid; grid-template-columns: 1fr auto; gap: 8px; position: sticky; top: 0; z-index: 10; height: auto; padding: 10px 12px; }
+  .side-brand { grid-column: 1; grid-row: 1; padding: 0; }
+  .side-brand img { width: 130px !important; }
+  .side-foot { grid-column: 2; grid-row: 1; margin: 0; padding: 0; gap: 0; justify-items: end; align-content: center; }
+  .side-foot span { display: none; }
+  .nav { grid-column: 1 / -1; grid-row: 2; flex-direction: row; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .nav button { flex: none; white-space: nowrap; padding: 8px 14px; }
+  .main { padding: 16px 12px 40px; min-width: 0; }
+  .head h1 { font-size: 22px; }
+  .hero { padding: 20px; gap: 20px; border-radius: 18px; }
+  .hero, .twocol, .facts { grid-template-columns: minmax(0, 1fr) !important; }
+  .main input, .main select, .main textarea { max-width: 100%; min-width: 0; }
+  .tools .search { flex-basis: 100%; max-width: 100%; }
+  .main .btn:not(.small) { width: 100%; }
+  .table-wrap { background: transparent; border: 0; overflow: visible; }
+  .table-wrap table, .table-wrap tbody, .table-wrap tr, .table-wrap td { display: block; width: 100%; min-width: 0; }
+  .table-wrap thead { display: none; }
+  .table-wrap tr { background: #fff; border: 1px solid var(--line); border-radius: 14px; margin-bottom: 12px; padding: 6px 0; }
+  .table-wrap td { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 14px; border: 0; text-align: right; overflow-wrap: anywhere; }
+  .table-wrap td::before { content: attr(data-label); color: var(--muted); font-size: 13px; text-align: left; flex: none; }
+  dl.facts-list { grid-template-columns: 110px minmax(0, 1fr); }
+  .panel { padding: 20px 16px 32px; }
+}
+</style>
+<script>
+new MutationObserver(function () {
+  document.querySelectorAll('.table-wrap table').forEach(function (t) {
+    var heads = Array.from(t.querySelectorAll('th')).map(function (th) { return th.textContent; });
+    t.querySelectorAll('tbody tr').forEach(function (tr) {
+      Array.from(tr.children).forEach(function (td, i) {
+        if (td.colSpan === 1) td.setAttribute('data-label', heads[i] || '');
+      });
+    });
+  });
+  var nav = document.querySelector('.nav');
+  var cur = nav && nav.querySelector('[aria-current="page"]');
+  if (cur) nav.scrollLeft = cur.offsetLeft - nav.offsetLeft - 12;
+}).observe(document.getElementById('app'), { childList: true, subtree: true });
+</script></body>
 </html>
 
 
