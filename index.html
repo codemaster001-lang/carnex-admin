@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
@@ -273,7 +273,7 @@ function setScreen(node) {
 }
 
 /* ---------- Connexion à Supabase ---------- */
-function loadCfg() {
+function loadCfg() { return { url: 'https://qmvcfskorkzsbtmmsfkt.supabase.co', key: 'sb_publishable_fg90Q4yI3goZiz0pzHz3XQ_npPiZOwd' };
   try { return JSON.parse(localStorage.getItem(CFG_KEY) || 'null'); } catch (e) { return null; }
 }
 function saveCfg(c) {
