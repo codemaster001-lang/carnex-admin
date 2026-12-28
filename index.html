@@ -1207,6 +1207,48 @@ new MutationObserver(function () {
   var cur = nav && nav.querySelector('[aria-current="page"]');
   if (cur) nav.scrollLeft = cur.offsetLeft - nav.offsetLeft - 12;
 }).observe(document.getElementById('app'), { childList: true, subtree: true });
+</script><style id="notif-style">
+  #notif-open { position: fixed; right: 16px; bottom: 16px; z-index: 50; padding: 12px 18px; border: 0; border-radius: 28px; background: #123C83; color: #fff; font: inherit; font-weight: 800; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+  #notif-box { width: min(420px, 92vw); border: 0; border-radius: 18px; padding: 20px; }
+  #notif-box input, #notif-box textarea { width: 100%; box-sizing: border-box; margin: 6px 0 12px; padding: 10px; font: inherit; border: 1px solid #ccd3df; border-radius: 10px; }
+  #notif-box button { padding: 10px 16px; border-radius: 10px; border: 1px solid #123C83; font: inherit; cursor: pointer; }
+</style>
+<button id="notif-open" type="button">Notification</button>
+<dialog id="notif-box">
+  <h3>Envoyer une notification</h3>
+  <label>Titre<input id="notif-title" maxlength="60"></label>
+  <label>Message<textarea id="notif-body" rows="3" maxlength="180"></textarea></label>
+  <button id="notif-send" type="button" style="background:#123C83;color:#fff">Envoyer à tous</button>
+  <button id="notif-close" type="button">Fermer</button>
+  <p id="notif-status" role="status"></p>
+</dialog>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  $('notif-open').onclick = function () { $('notif-status').textContent = ''; $('notif-box').showModal(); };
+  $('notif-close').onclick = function () { $('notif-box').close(); };
+  $('notif-send').onclick = async function () {
+    var title = $('notif-title').value.trim(), body = $('notif-body').value.trim(), out = $('notif-status');
+    if (!title || !body) { out.textContent = 'Remplissez le titre et le message.'; return; }
+    if (!state.sb) { out.textContent = 'Connectez-vous d\u2019abord.'; return; }
+    if (!confirm('Envoyer cette notification à tous les utilisateurs ?')) return;
+    this.disabled = true;
+    out.textContent = 'Envoi...';
+    try {
+      var res = await state.sb.functions.invoke('send-notification', { body: { title: title, body: body } });
+      if (res.error) {
+        var ctx = res.error.context;
+        out.textContent = 'Échec ' + (ctx && ctx.status ? ctx.status + ' : ' + (await ctx.text()).slice(0, 200) : res.error.message);
+      } else {
+        out.textContent = 'Notification envoyée.';
+        $('notif-title').value = '';
+        $('notif-body').value = '';
+      }
+    } finally {
+      this.disabled = false;
+    }
+  };
+})();
 </script></body>
 </html>
 
