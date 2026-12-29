@@ -1331,6 +1331,71 @@ new MutationObserver(function () {
   }
   document.getElementById('refund-open').onclick = function () { box.showModal(); load(); };
 })();
+</script><style id="design-app">
+  :root { --ink:#123c83; --ink-soft:#1c51a3; --blue:#1769c2; --bg:#f3f6fc; --line:#e3e9f1; --green:#0f7b55; }
+  .side { background: linear-gradient(180deg,#123c83,#1769c2); }
+  .nav button { border-radius: 24px; }
+  .nav button[aria-current="page"] { background:#fff; color:#123c83; font-weight:800; }
+  .nav button:hover:not([aria-current="page"]) { background: rgba(255,255,255,.14); }
+  .side-brand small, .side-foot, .side-foot button { color:#dbe7fb; }
+  .main { padding-bottom: 130px; }
+  .btn { border-radius: 24px; }
+  .hero { border-radius: 24px; background: linear-gradient(135deg,#123c83,#1769c2); box-shadow: 0 10px 28px rgba(18,60,131,.2); }
+  .table-wrap, .facts > *, .twocol > * { border-radius: 20px; }
+  #dock { position:fixed; right:16px; bottom:16px; z-index:50; display:flex; gap:6px; padding:8px; background:#fff; border-radius:32px; box-shadow:0 8px 28px rgba(18,60,131,.2); }
+  #dock button { position:static !important; box-shadow:none !important; border:0 !important; border-radius:24px !important; padding:10px 16px !important; background:#e8eef7 !important; color:#123c83 !important; font:inherit; font-weight:800; cursor:pointer; }
+  #dock #pay-open { background:#1769c2 !important; color:#fff !important; }
+  #rev-card { background:#fff; border-radius:24px; padding:22px; margin:18px 0; box-shadow:0 6px 20px rgba(18,60,131,.08); }
+  #rev-card strong { display:block; font-size:28px; color:#123c83; }
+  #rev-bars { display:flex; align-items:flex-end; gap:3px; height:110px; margin-top:14px; }
+  #rev-bars i { flex:1; min-height:4px; border-radius:4px; background:#e3e9f1; }
+  #rev-bars i.on { background:#0f7b55; }
+  @media (max-width:700px) {
+    #dock { left:10px; right:10px; justify-content:space-around; bottom: calc(10px + env(safe-area-inset-bottom,0px)); }
+    #dock button { flex:1; padding:10px 4px !important; font-size:13px; }
+  }
+</style>
+<script>
+(function () {
+  var dock = document.createElement('div');
+  dock.id = 'dock';
+  ['pay-open', 'refund-open', 'notif-open'].forEach(function (id) {
+    var b = document.getElementById(id);
+    if (b) dock.appendChild(b);
+  });
+  document.body.appendChild(dock);
+
+  var cache = null, when = 0;
+  async function chart() {
+    var hero = document.querySelector('#app .hero');
+    if (!hero || document.getElementById('rev-card') || !state.sb) return;
+    var card = document.createElement('section');
+    card.id = 'rev-card';
+    card.innerHTML = '<span>Paiements Wave confirm\u00e9s, 30 derniers jours</span><strong>...</strong><div id="rev-bars"></div>';
+    hero.after(card);
+    if (!cache || Date.now() - when > 30000) {
+      var res = await state.sb.rpc('admin_list_paid');
+      if (res.error) { card.remove(); return; }
+      cache = res.data; when = Date.now();
+    }
+    var days = new Array(30).fill(0), today = new Date().setHours(0, 0, 0, 0), total = 0;
+    cache.forEach(function (p) {
+      var ago = Math.round((today - new Date(p.paid_at).setHours(0, 0, 0, 0)) / 86400000);
+      if (ago >= 0 && ago < 30) { days[29 - ago] += Number(p.amount); total += Number(p.amount); }
+    });
+    card.querySelector('strong').textContent = total.toLocaleString('fr-FR') + ' FCFA';
+    var max = Math.max.apply(null, days) || 1, bars = card.querySelector('#rev-bars');
+    days.forEach(function (v) {
+      var i = document.createElement('i');
+      i.style.height = (v / max * 100) + '%';
+      if (v) i.className = 'on';
+      i.title = v.toLocaleString('fr-FR') + ' FCFA';
+      bars.appendChild(i);
+    });
+  }
+  new MutationObserver(chart).observe(document.getElementById('app'), { childList: true, subtree: true });
+  chart();
+})();
 </script></body>
 </html>
 
