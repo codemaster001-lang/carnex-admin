@@ -1284,7 +1284,15 @@ new MutationObserver(function () {
   }
   document.getElementById('pay-open').onclick = function () { box.showModal(); load(); };
 })();
-</script></body>
+</script><style id="boutons-fix">
+  #pay-box button, #notif-box button {
+    display: inline-block; width: auto !important; margin: 8px 8px 0 0 !important;
+    padding: 8px 16px; border-radius: 20px; border: 1px solid #123C83 !important;
+    background: #fff !important; color: #123C83 !important; font: inherit; font-weight: 700; cursor: pointer;
+  }
+  #notif-send { background: #123C83 !important; color: #fff !important; }
+  #pay-box p { border-bottom: 1px solid #e3e9f1; padding-bottom: 12px; color: #0f1b2d; }
+</style></body>
 </html>
 
 
