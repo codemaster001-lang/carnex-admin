@@ -1292,7 +1292,46 @@ new MutationObserver(function () {
   }
   #notif-send { background: #123C83 !important; color: #fff !important; }
   #pay-box p { border-bottom: 1px solid #e3e9f1; padding-bottom: 12px; color: #0f1b2d; }
-</style></body>
+</style><style id="refund-style">
+  #refund-box button { display: inline-block; width: auto !important; margin: 8px 8px 0 0 !important; padding: 8px 16px; border-radius: 20px; border: 1px solid #123C83 !important; background: #fff !important; color: #123C83 !important; font: inherit; font-weight: 700; cursor: pointer; }
+  #refund-box p { border-bottom: 1px solid #e3e9f1; padding-bottom: 12px; color: #0f1b2d; }
+</style>
+<button id="refund-open" type="button" style="position:fixed;right:150px;bottom:72px;z-index:50;padding:12px 16px;border:1px solid #1769C2;border-radius:28px;background:#fff;color:#1769C2;font:inherit;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.2)">Remboursement</button>
+<dialog id="refund-box" style="width:min(440px,92vw);border:0;border-radius:18px;padding:20px">
+  <h3>Remboursement</h3>
+  <p>Envoyez d&rsquo;abord l&rsquo;argent dans Wave, puis enregistrez-le ici.</p>
+  <div id="refund-list"></div>
+  <button type="button" onclick="document.getElementById('refund-box').close()">Fermer</button>
+</dialog>
+<script>
+(function () {
+  var box = document.getElementById('refund-box'), list = document.getElementById('refund-list');
+  async function load() {
+    list.textContent = 'Chargement...';
+    if (!state.sb) { list.textContent = 'Connectez-vous d\u2019abord.'; return; }
+    var res = await state.sb.rpc('admin_list_paid');
+    if (res.error) { list.textContent = res.error.message; return; }
+    list.textContent = res.data.length ? '' : 'Aucun paiement remboursable.';
+    res.data.forEach(function (x) {
+      var row = document.createElement('p');
+      row.textContent = (x.phone || '?') + ' : ' + x.plan + ', ' + x.amount + ' FCFA, le ' + new Date(x.paid_at).toLocaleDateString('fr-FR') + ' ';
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = 'Rembourser';
+      b.onclick = async function () {
+        var reason = prompt('Motif (après avoir envoyé ' + x.amount + ' FCFA dans Wave) :');
+        if (!reason || !reason.trim()) return;
+        b.disabled = true;
+        var r = await state.sb.rpc('admin_refund', { p_id: x.id, p_reason: reason.trim() });
+        if (r.error) alert(r.error.message);
+        load();
+      };
+      row.appendChild(b);
+      list.appendChild(row);
+    });
+  }
+  document.getElementById('refund-open').onclick = function () { box.showModal(); load(); };
+})();
+</script></body>
 </html>
 
 
