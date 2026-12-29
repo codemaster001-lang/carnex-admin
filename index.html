@@ -1249,6 +1249,41 @@ new MutationObserver(function () {
     }
   };
 })();
+</script><button id="pay-open" type="button" style="position:fixed;right:16px;bottom:72px;z-index:50;padding:12px 18px;border:0;border-radius:28px;background:#1769C2;color:#fff;font:inherit;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.25)">Paiements</button>
+<dialog id="pay-box" style="width:min(440px,92vw);border:0;border-radius:18px;padding:20px">
+  <h3>Paiements à vérifier</h3>
+  <div id="pay-list"></div>
+  <button type="button" onclick="document.getElementById('pay-box').close()">Fermer</button>
+</dialog>
+<script>
+(function () {
+  var box = document.getElementById('pay-box'), list = document.getElementById('pay-list');
+  async function load() {
+    list.textContent = 'Chargement...';
+    if (!state.sb) { list.textContent = 'Connectez-vous d\u2019abord.'; return; }
+    var res = await state.sb.rpc('admin_list_claims');
+    if (res.error) { list.textContent = res.error.message; return; }
+    list.textContent = res.data.length ? '' : 'Aucune demande.';
+    res.data.forEach(function (c) {
+      var row = document.createElement('p');
+      row.textContent = (c.phone || '?') + ' : ' + c.plan + ', le ' + new Date(c.created_at).toLocaleString('fr-FR') + ' ';
+      [['Activer', true], ['Refuser', false]].forEach(function (a) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.textContent = a[0]; b.style.margin = '4px';
+        b.onclick = async function () {
+          if (!confirm(a[0] + ' la demande de ' + (c.phone || '?') + ' ?')) return;
+          b.disabled = true;
+          var r = await state.sb.rpc('admin_handle_claim', { p_id: c.id, p_approve: a[1] });
+          if (r.error) alert(r.error.message);
+          load();
+        };
+        row.appendChild(b);
+      });
+      list.appendChild(row);
+    });
+  }
+  document.getElementById('pay-open').onclick = function () { box.showModal(); load(); };
+})();
 </script></body>
 </html>
 
